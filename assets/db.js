@@ -58,7 +58,7 @@
 
   function fetchProfile(token, userId) {
     if (!userId) return Promise.resolve(null);
-    return request('/rest/v1/profiles?id=eq.' + encodeURIComponent(userId) + '&select=login,role', { token: token })
+    return request('/rest/v1/profiles?id=eq.' + encodeURIComponent(userId) + '&select=login,role,title,can_add_games,can_delete_comments', { token: token })
       .then(function (rows) { return rows && rows.length ? rows[0] : null; })
       .catch(function () { return null; });
   }
@@ -70,6 +70,9 @@
       if (profile) {
         s.login = profile.login || s.login;
         s.role = profile.role || s.role;
+        s.title = profile.title || '';
+        s.can_add_games = !!profile.can_add_games;
+        s.can_delete_comments = !!profile.can_delete_comments;
         setSession(s);
       }
       return s;
@@ -91,7 +94,10 @@
           user_id: user && user.id,
           email: email,
           login: (profile && profile.login) || login,
-          role: (profile && profile.role) || 'user'
+          role: (profile && profile.role) || 'user',
+          title: (profile && profile.title) || '',
+          can_add_games: !!(profile && profile.can_add_games),
+          can_delete_comments: !!(profile && profile.can_delete_comments)
         });
         return { ok: true, pending: false };
       });
@@ -113,7 +119,10 @@
           user_id: user && user.id,
           email: email,
           login: (profile && profile.login) || login,
-          role: (profile && profile.role) || 'user'
+          role: (profile && profile.role) || 'user',
+          title: (profile && profile.title) || '',
+          can_add_games: !!(profile && profile.can_add_games),
+          can_delete_comments: !!(profile && profile.can_delete_comments)
         });
         return { ok: true };
       });
@@ -122,6 +131,20 @@
 
   function signOut() {
     setSession(null);
+  }
+
+  function profiles() {
+    return request('/rest/v1/profiles?select=id,login,role,title,can_add_games,can_delete_comments,created_at&order=created_at.asc', {});
+  }
+
+  function updateProfile(id, patch) {
+    var s = session();
+    return request('/rest/v1/profiles?id=eq.' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: { 'Prefer': 'return=representation' },
+      token: s && s.access_token,
+      body: JSON.stringify(patch)
+    });
   }
 
   function games() {
@@ -183,6 +206,8 @@
     signUp: signUp,
     signIn: signIn,
     signOut: signOut,
+    profiles: profiles,
+    updateProfile: updateProfile,
     games: games,
     addGame: addGame,
     comments: comments,

@@ -38,19 +38,26 @@
 
     function load() {
       if (useDb) {
-        return DB.comments(id).then(function (rows) {
-          return (rows || []).map(function (row) {
+        return Promise.all([DB.comments(id), DB.profiles().catch(function () { return []; })]).then(function (res) {
+          var titles = {};
+          (res[1] || []).forEach(function (p) {
+            titles[p.login] = p.title || '';
+          });
+          return (res[0] || []).map(function (row) {
             var d = new Date(row.created_at);
             return {
               id: row.id,
-              user: row.user_login,
+              user: row.user_login + (titles[row.user_login] ? ' [' + titles[row.user_login] + ']' : ''),
+              rawUser: row.user_login,
               date: isNaN(d.getTime()) ? '' : d.toLocaleDateString('ru-RU'),
               text: row.text
             };
           });
         });
       }
-      return Promise.resolve(read()[id] || []);
+      return Promise.resolve((read()[id] || []).map(function (c) {
+        return Object.assign({}, c, { rawUser: c.user });
+      }));
     }
 
     function render() {
@@ -60,7 +67,8 @@
           return;
         }
         list.innerHTML = items.map(function (c) {
-          var canDelete = user && (user.login === c.user || user.role === 'admin');
+          var isOwn = user && c.rawUser === user.login;
+          var canDelete = user && (isOwn || (auth && auth.canModerate()));
           var del = canDelete ? ' <a href="#" class="comment-del" data-id="' + esc(c.id) + '">удалить</a>' : '';
           return '<div class="comment">' +
             '<div class="comment-head"><b>' + esc(c.user) + '</b> <span>' + esc(c.date) + '</span>' + del + '</div>' +

@@ -160,7 +160,7 @@
   }
 
   function init() {
-    if (!window.Auth || !Auth.isAdmin()) {
+    if (!window.Auth || !Auth.canAddGames()) {
       document.getElementById('noAccess').hidden = false;
       document.getElementById('addForm').hidden = true;
       document.querySelector('.add-note').hidden = true;
