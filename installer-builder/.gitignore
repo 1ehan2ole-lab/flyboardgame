@@ -1,0 +1,5 @@
+temp/
+output/*.exe
+stub/InstallerStub/bin/
+stub/InstallerStub/obj/
+stub/InstallerStub/InstallerStub.csproj.user
