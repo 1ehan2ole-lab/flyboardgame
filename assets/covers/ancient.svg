@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25313a"/><stop offset=".6" stop-color="#3a3b2e"/><stop offset="1" stop-color="#14181a"/></linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#g)"/>
+  <g fill="#c9a961" opacity=".55">
+    <rect x="100" y="260" width="90" height="415"/><rect x="230" y="300" width="80" height="375"/>
+    <rect x="890" y="290" width="85" height="385"/><rect x="1010" y="240" width="95" height="435"/>
+    <rect x="70" y="240" width="150" height="28"/><rect x="880" y="220" width="160" height="28"/>
+  </g>
+  <g fill="none" stroke="#e2c986" stroke-width="6" opacity=".7">
+    <circle cx="600" cy="330" r="120"/><circle cx="600" cy="330" r="86"/>
+    <path d="M600 210 L600 450 M480 330 L720 330"/>
+  </g>
+  <text x="600" y="345" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="84" font-weight="800" letter-spacing="2" fill="#f4e6bf">ANCIENT ECHOES</text>
+  <text x="600" y="395" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="24" letter-spacing="6" fill="#d9c08a">ЭХО ДРЕВНИХ ХРАМОВ</text>
+</svg>

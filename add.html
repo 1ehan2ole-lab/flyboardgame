@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Добавить игру</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html">FlyBoardGame</a>
+      <nav class="nav">
+        <a href="index.html">Игры</a>
+        <span id="authNav"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container add-page">
+    <h1 class="page-title">Добавить игру</h1>
+    <p class="empty-list" id="noAccess" hidden>Добавлять игры может только администратор. <a href="login.html">Войти</a>.</p>
+    <p class="add-note">Заполни поля и нажми «Добавить игру» — страница игры создастся сама.</p>
+
+    <form class="add-form" id="addForm">
+      <fieldset>
+        <legend>Основное</legend>
+        <div class="field-row">
+          <div class="field">
+            <label for="fTitle">Название игры</label>
+            <input type="text" id="fTitle" placeholder="Например, Aphelion">
+          </div>
+          <div class="field">
+            <label for="fId">Адрес страницы</label>
+            <input type="text" id="fId" placeholder="aphelion">
+            <span class="hint">Создаётся автоматически из названия.</span>
+          </div>
+          <div class="field">
+            <label for="fGenre">Жанр</label>
+            <input type="text" id="fGenre" placeholder="Экшен, Приключения">
+          </div>
+          <div class="field">
+            <label for="fYear">Год выпуска</label>
+            <input type="text" id="fYear" placeholder="2026">
+          </div>
+          <div class="field">
+            <label for="fVersion">Версия</label>
+            <input type="text" id="fVersion" placeholder="1.3.0.0">
+          </div>
+          <div class="field">
+            <label for="fDeveloper">Разработчик</label>
+            <input type="text" id="fDeveloper" placeholder="DON'T NOD">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Описание</legend>
+        <div class="field">
+          <label for="fShort">Короткое описание (в списке игр)</label>
+          <input type="text" id="fShort">
+        </div>
+        <div class="field">
+          <label for="fDescription">Полное описание</label>
+          <textarea id="fDescription" placeholder="Пустая строка — новый абзац"></textarea>
+        </div>
+        <div class="field">
+          <label for="fUpdate">Строка об обновлении</label>
+          <input type="text" id="fUpdate" placeholder="Обновлено до 1.3.0.0">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Картинки</legend>
+        <div class="field">
+          <label for="fCover">Обложка</label>
+          <input type="text" id="fCover" placeholder="Ссылка или путь к файлу">
+          <button class="btn btn--small" type="button" id="btnCoverFile">Выбрать файл</button>
+          <img class="preview" id="coverPreview" src="assets/covers/default.svg" alt="">
+        </div>
+        <div class="field">
+          <label>Скриншоты</label>
+          <div class="repeat" id="fScreens"></div>
+          <button class="btn btn--small repeat__add" type="button" data-add="fScreens" data-fields="1">+ Добавить скриншот</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Информация о игре</legend>
+        <div class="repeat" id="fInfo"></div>
+        <button class="btn btn--small repeat__add" type="button" data-add="fInfo" data-fields="2">+ Добавить строку</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Системные требования</legend>
+        <div class="repeat" id="fRequirements"></div>
+        <button class="btn btn--small repeat__add" type="button" data-add="fRequirements" data-fields="2">+ Добавить требование</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Важно</legend>
+        <div class="repeat" id="fImportant"></div>
+        <button class="btn btn--small repeat__add" type="button" data-add="fImportant" data-fields="1">+ Добавить примечание</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Скачивание и даты</legend>
+        <div class="field-row">
+          <div class="field">
+            <label for="fTorrent">Ссылка на торрент</label>
+            <input type="text" id="fTorrent">
+          </div>
+          <div class="field">
+            <label for="fDirect">Прямая ссылка</label>
+            <input type="text" id="fDirect">
+          </div>
+          <div class="field">
+            <label for="fAuthor">Автор записи</label>
+            <input type="text" id="fAuthor" placeholder="DEMA">
+          </div>
+          <div class="field">
+            <label for="fPublished">Дата публикации</label>
+            <input type="text" id="fPublished" placeholder="29.04.2026">
+          </div>
+          <div class="field">
+            <label for="fUpdated">Дата обновления</label>
+            <input type="text" id="fUpdated" placeholder="29.04.2026">
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit">Добавить игру</button>
+        <button class="btn" type="button" id="btnClear">Очистить форму</button>
+        <span class="form-status" id="formStatus"></span>
+      </div>
+    </form>
+
+    <div class="publish-note">
+      Игра появится в каталоге сразу в этом браузере. Чтобы выложить сайт для всех, нажми
+      <button class="btn btn--small" type="button" id="btnExport">Скачать data.js</button>
+      и замени скачанным файлом <code>assets/data.js</code>.
+      <button class="btn btn--small" type="button" id="btnImport">Загрузить data.js</button>
+      <input type="file" id="importFile" accept=".js,.json" hidden>
+    </div>
+  </main>
+
+  <footer class="site-footer"><div class="container">© FlyBoardGame</div></footer>
+
+  <input type="file" id="coverFile" accept="image/*" hidden>
+  <input type="file" id="mediaFile" accept="image/*" hidden>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/auth.js"></script>
+  <script src="assets/add.js"></script>
+</body>
+</html>

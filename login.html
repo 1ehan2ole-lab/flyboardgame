@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Войти</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html">FlyBoardGame</a>
+      <nav class="nav">
+        <a href="index.html">Игры</a>
+        <span id="authNav"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container auth-page">
+    <h1 class="page-title">Аккаунт</h1>
+    <p class="form-status" id="authStatus"></p>
+
+    <div class="auth-box">
+      <form class="add-form" id="loginForm">
+        <fieldset>
+          <legend>Вход</legend>
+          <div class="field">
+            <label for="loginName">Логин</label>
+            <input type="text" id="loginName">
+          </div>
+          <div class="field">
+            <label for="loginPass">Пароль</label>
+            <input type="password" id="loginPass">
+          </div>
+          <button class="btn btn--primary" type="submit">Войти</button>
+        </fieldset>
+      </form>
+
+      <form class="add-form" id="regForm">
+        <fieldset>
+          <legend>Регистрация</legend>
+          <div class="field">
+            <label for="regName">Логин</label>
+            <input type="text" id="regName">
+          </div>
+          <div class="field">
+            <label for="regPass">Пароль</label>
+            <input type="password" id="regPass">
+          </div>
+          <button class="btn" type="submit">Зарегистрироваться</button>
+        </fieldset>
+      </form>
+    </div>
+
+    <p class="auth-hint">Администратор: логин <b>admin</b>, пароль <b>admin123</b>. Только он видит кнопку «Добавить игру».</p>
+  </main>
+
+  <footer class="site-footer"><div class="container">© FlyBoardGame</div></footer>
+
+  <script src="assets/auth.js"></script>
+  <script>
+    (function () {
+      var status = document.getElementById('authStatus');
+      function result(res) {
+        status.textContent = res.error || '';
+        status.className = 'form-status' + (res.ok ? ' ok' : ' error');
+        if (res.ok) window.location.href = 'index.html';
+      }
+      document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        result(Auth.login(document.getElementById('loginName').value, document.getElementById('loginPass').value));
+      });
+      document.getElementById('regForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        result(Auth.register(document.getElementById('regName').value, document.getElementById('regPass').value));
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Игра</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html">FlyBoardGame</a>
+      <nav class="nav">
+        <a href="index.html">Игры</a>
+        <span id="authNav"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="gamePage">
+    <div class="breadcrumbs"><a href="index.html">Игры</a> / <span id="crumbTitle">Игра</span></div>
+
+    <p class="empty-list" id="notFound" hidden>Игра не найдена. <a href="index.html">Вернуться к играм</a>.</p>
+
+    <div id="gameContent">
+      <h1 class="game-title" id="gTitle">Загрузка...</h1>
+      <div class="game-meta" id="gMeta"></div>
+
+      <div class="game-main">
+        <div>
+          <img class="game-cover" id="gCover" src="assets/covers/default.svg" alt="">
+          <p class="game-caption" id="gShort"></p>
+        </div>
+        <div class="game-text">
+          <div id="gDescription"></div>
+          <div class="update-line" id="gUpdate"></div>
+        </div>
+      </div>
+
+      <div class="shots" id="gShots"></div>
+
+      <div class="spec-grid">
+        <div>
+          <h2>Информация о игре</h2>
+          <div id="gInfo"></div>
+        </div>
+        <div>
+          <h2>Минимальные системные требования</h2>
+          <div id="gRequirements"></div>
+        </div>
+      </div>
+
+      <div class="important" id="gImportant">
+        <h3>Важно</h3>
+        <ul></ul>
+      </div>
+
+      <section class="download">
+        <h2 id="gDownloadTitle">Скачать игру</h2>
+        <div class="download__buttons">
+          <a class="btn btn--green" id="btnTorrent" href="#">Скачать торрент</a>
+          <a class="btn btn--blue" id="btnDirect" href="#">Скачать БЕЗ торрент файла<br><small>лёгкий путь</small></a>
+        </div>
+        <p class="download__hint" id="gHint">Не знаешь, как скачать? Жми синюю кнопку «Скачать БЕЗ торрент файла» — так проще.</p>
+      </section>
+
+      <section class="comments">
+        <h2>Комментарии</h2>
+        <p id="commentGuest" class="muted" hidden><a href="login.html">Войдите</a>, чтобы оставить комментарий.</p>
+        <form id="commentForm">
+          <div class="field">
+            <textarea id="commentText" placeholder="Написать комментарий"></textarea>
+          </div>
+          <button class="btn btn--primary btn--small" type="submit">Отправить</button>
+          <span class="form-status" id="commentStatus"></span>
+        </form>
+        <div id="commentList"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer"><div class="container">© FlyBoardGame</div></footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/auth.js"></script>
+  <script src="assets/comments.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750">
+  <defs>
+    <radialGradient id="cave" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#2c6f80"/><stop offset=".55" stop-color="#123744"/><stop offset="1" stop-color="#071219"/></radialGradient>
+  </defs>
+  <rect width="1200" height="750" fill="#08131a"/>
+  <path d="M120 0 Q260 300 180 750 H1020 Q940 300 1080 0Z" fill="url(#cave)"/>
+  <path d="M360 0 Q460 320 400 750 H800 Q740 320 840 0Z" fill="#081b24" opacity=".85"/>
+  <ellipse cx="600" cy="420" rx="180" ry="210" fill="#3bb0c4" opacity=".18"/>
+  <g fill="#8fe4f2" opacity=".8">
+    <circle cx="420" cy="180" r="4"/><circle cx="790" cy="240" r="3"/><circle cx="520" cy="600" r="3"/>
+    <circle cx="700" cy="520" r="4"/><circle cx="600" cy="300" r="2"/>
+  </g>
+  <g transform="translate(600 520)">
+    <circle cx="0" cy="0" r="22" fill="#0a1118"/><path d="M-22 20 Q0 -10 22 20 L34 210 H-34Z" fill="#0a1118"/>
+    <rect x="-8" y="-100" width="16" height="90" fill="#0a1118"/>
+    <circle cx="0" cy="-110" r="9" fill="#ffd27a"/>
+  </g>
+</svg>

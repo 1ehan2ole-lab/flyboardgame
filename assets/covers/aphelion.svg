@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1f33"/><stop offset=".55" stop-color="#123a4a"/><stop offset="1" stop-color="#7a2f2a"/></linearGradient>
+    <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7e9f2" stop-opacity=".55"/><stop offset="1" stop-color="#0b1f33" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#g)"/>
+  <circle cx="900" cy="140" r="230" fill="#ff8a5c" opacity=".18"/>
+  <path d="M0 470 L240 250 L430 420 L610 210 L850 460 L1200 260 V675 H0Z" fill="url(#ice)"/>
+  <path d="M0 560 Q300 470 600 560 T1200 520 V675 H0Z" fill="#071523" opacity=".75"/>
+  <ellipse cx="600" cy="330" rx="150" ry="150" fill="none" stroke="#ff7043" stroke-width="2" opacity=".45"/>
+  <text x="600" y="350" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="112" font-weight="800" letter-spacing="10" fill="#f3f7fb">APHELION</text>
+  <text x="600" y="405" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="24" letter-spacing="8" fill="#ffb08f">ВЫЖИТЬ ВДВОЁМ</text>
+</svg>

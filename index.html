@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Игры</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html">FlyBoardGame</a>
+      <nav class="nav">
+        <a href="index.html">Игры</a>
+        <span id="authNav"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Игры</h1>
+    <div class="search-line">
+      <input id="searchInput" type="search" placeholder="Поиск по играм" autocomplete="off">
+    </div>
+    <p class="result-line" id="resultCount">Найдено: 0</p>
+
+    <p class="empty-list" id="noGames" hidden>Игр пока нет. <a href="add.html">Добавить игру</a>.</p>
+    <div class="game-list" id="gameGrid"></div>
+    <p class="empty-list" id="emptyState" hidden>По такому запросу ничего не найдено.</p>
+  </main>
+
+  <footer class="site-footer"><div class="container">© FlyBoardGame</div></footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/auth.js"></script>
+</body>
+</html>
