@@ -47,7 +47,7 @@ begin
 end; $$;
 
 create or replace function public.login_account(p_nickname text, p_hash text)
-returns json language plpgsql security definer set search_path = public as $$
+returns json language plpgsql security definer set search_path = public, extensions as $$
 declare v_id uuid; v_role text; v_nick text; v_token text;
 begin
   v_nick := btrim(p_nickname);
