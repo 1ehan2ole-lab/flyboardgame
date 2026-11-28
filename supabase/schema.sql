@@ -83,6 +83,7 @@ create policy "profiles_update_admin" on public.profiles for update
 drop policy if exists "games_read" on public.games;
 create policy "games_read" on public.games for select using (true);
 drop policy if exists "games_insert_admin" on public.games;
+drop policy if exists "games_insert_allowed" on public.games;
 create policy "games_insert_allowed" on public.games for insert with check (public.can_add_games());
 drop policy if exists "games_update_admin" on public.games;
 create policy "games_update_admin" on public.games for update using (public.is_admin());
@@ -94,6 +95,7 @@ create policy "comments_read" on public.comments for select using (true);
 drop policy if exists "comments_insert_own" on public.comments;
 create policy "comments_insert_own" on public.comments for insert with check (auth.uid() = user_id);
 drop policy if exists "comments_delete_own_or_admin" on public.comments;
+drop policy if exists "comments_delete_allowed" on public.comments;
 create policy "comments_delete_allowed" on public.comments for delete using (
   auth.uid() = user_id or public.is_admin() or public.can_moderate()
 );
