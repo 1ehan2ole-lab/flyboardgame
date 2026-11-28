@@ -38,17 +38,14 @@
 
     function load() {
       if (useDb) {
-        return Promise.all([DB.comments(id), DB.profiles().catch(function () { return []; })]).then(function (res) {
-          var titles = {};
-          (res[1] || []).forEach(function (p) {
-            titles[p.login] = p.title || '';
-          });
-          return (res[0] || []).map(function (row) {
+        return DB.comments(id).then(function (rows) {
+          return (rows || []).map(function (row) {
             var d = new Date(row.created_at);
             return {
               id: row.id,
-              user: row.user_login + (titles[row.user_login] ? ' [' + titles[row.user_login] + ']' : ''),
+              user: row.user_login + (row.title ? ' [' + row.title + ']' : ''),
               rawUser: row.user_login,
+              ownerId: row.user_id,
               date: isNaN(d.getTime()) ? '' : d.toLocaleDateString('ru-RU'),
               text: row.text
             };
@@ -67,7 +64,7 @@
           return;
         }
         list.innerHTML = items.map(function (c) {
-          var isOwn = user && c.rawUser === user.login;
+          var isOwn = user && (c.ownerId ? c.ownerId === user.id : c.rawUser === user.login);
           var canDelete = user && (isOwn || (auth && auth.canModerate()));
           var del = canDelete ? ' <a href="#" class="comment-del" data-id="' + esc(c.id) + '">удалить</a>' : '';
           return '<div class="comment">' +

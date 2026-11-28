@@ -26,8 +26,8 @@
         <fieldset>
           <legend>Вход</legend>
           <div class="field">
-            <label for="loginName">Почта</label>
-            <input type="text" id="loginName" placeholder="name@mail.com">
+            <label for="loginName">Ник</label>
+            <input type="text" id="loginName" placeholder="Твой ник">
           </div>
           <div class="field">
             <label for="loginPass">Пароль</label>
@@ -41,8 +41,8 @@
         <fieldset>
           <legend>Регистрация</legend>
           <div class="field">
-            <label for="regName">Почта</label>
-            <input type="text" id="regName" placeholder="name@mail.com">
+            <label for="regName">Ник</label>
+            <input type="text" id="regName" placeholder="Придумай ник">
           </div>
           <div class="field">
             <label for="regPass">Пароль</label>
@@ -76,8 +76,6 @@
           if (msg.indexOf('Invalid login credentials') !== -1) msg = 'Неправильный логин или пароль.';
           if (msg.indexOf('User already registered') !== -1) msg = 'Такой пользователь уже есть.';
           if (msg.toLowerCase().indexOf('password should be') !== -1) msg = 'Пароль слишком короткий.';
-          if (msg.toLowerCase().indexOf('unable to validate email') !== -1) msg = 'Некорректная почта.';
-          if (msg.toLowerCase().indexOf('rate limit') !== -1) msg = 'Слишком много попыток регистрации. Выключи подтверждение почты в Supabase → Authentication → Providers → Email и подожди немного.';
           status.textContent = msg;
           status.className = 'form-status error';
         }
