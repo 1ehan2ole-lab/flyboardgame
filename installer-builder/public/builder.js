@@ -44,11 +44,20 @@
     }).then(function (res) { return res.json(); }).then(function (data) {
       if (data.error) throw new Error(data.error);
       var mb = function (n) { return (n / 1024 / 1024).toFixed(1) + ' МБ'; };
-      say('Готово! ' + data.file + ' (' + mb(data.size) + '). ', true);
-      var link = document.createElement('a');
-      link.href = data.url;
-      link.textContent = 'Скачать установщик';
-      status.appendChild(link);
+      status.textContent = '';
+      status.className = 'status ok';
+      status.appendChild(document.createTextNode(
+        'Готово! Скачай оба файла и положи их в одну папку: EXE (' + mb(data.size) + ') и данные (' + mb(data.sourceSize) + '). '
+      ));
+      var link1 = document.createElement('a');
+      link1.href = data.url;
+      link1.textContent = 'Скачать EXE';
+      status.appendChild(link1);
+      status.appendChild(document.createTextNode(' · '));
+      var link2 = document.createElement('a');
+      link2.href = data.dataUrl;
+      link2.textContent = 'Скачать данные';
+      status.appendChild(link2);
     }).catch(function (err) {
       say('Ошибка: ' + err.message, false);
     }).then(function () {

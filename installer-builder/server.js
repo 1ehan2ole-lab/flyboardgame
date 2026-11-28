@@ -85,7 +85,6 @@ async function build(body, res) {
     const stubBytes = fs.readFileSync(STUB);
     const parts = [
       SEVENZA,
-      path.join(work, 'payload.7z'),
       path.join(work, 'metadata.json'),
       path.join(work, 'cover.png')
     ];
@@ -93,6 +92,9 @@ async function build(body, res) {
 
     const fileName = safeName(body.outputName || title) + '.exe';
     const outPath = path.join(OUT, fileName);
+    const dataName = fileName.replace(/\.exe$/i, '') + '.data.7z';
+    const dataPath = path.join(OUT, dataName);
+    fs.copyFileSync(path.join(work, 'payload.7z'), dataPath);
 
     await new Promise((resolve, reject) => {
       const output = fs.createWriteStream(outPath);
@@ -124,8 +126,10 @@ async function build(body, res) {
       ok: true,
       file: fileName,
       size: fs.statSync(outPath).size,
-      sourceSize: sizes[1],
-      url: '/output/' + encodeURIComponent(fileName)
+      sourceSize: fs.statSync(dataPath).size,
+      dataFile: dataName,
+      url: '/output/' + encodeURIComponent(fileName),
+      dataUrl: '/output/' + encodeURIComponent(dataName)
     });
   } catch (err) {
     sendJson(res, 500, { error: err.message });

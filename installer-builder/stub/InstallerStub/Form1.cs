@@ -14,6 +14,7 @@ namespace InstallerStub
         private string tempDir = "";
         private string installDir = "";
         private string? gameExe;
+        private string payloadPath = "";
 
         public Form1()
         {
@@ -90,11 +91,15 @@ namespace InstallerStub
                     statusLabel.Refresh();
 
                     var sevenZa = Path.Combine(tempDir, "7za.exe");
-                    var archive = Path.Combine(tempDir, "payload.7z");
+                    if (!File.Exists(payloadPath))
+                    {
+                        MessageBox.Show("Рядом с установщиком нет файла данных:\r\n" + payloadPath, "Ошибка");
+                        return;
+                    }
                     var psi = new ProcessStartInfo
                     {
                         FileName = sevenZa,
-                        Arguments = "x \"" + archive + "\" -o\"" + installDir + "\" -y -bso0 -bsp0",
+                        Arguments = "x \"" + payloadPath + "\" -o\"" + installDir + "\" -y -bso0 -bsp0",
                         UseShellExecute = false,
                         CreateNoWindow = true
                     };
@@ -146,7 +151,7 @@ namespace InstallerStub
                     }
                     var coverPath = Path.Combine(tempDir, "cover.png");
                     if (File.Exists(coverPath)) cover.Image = Image.FromFile(coverPath);
-                    statusLabel.Text = "Нажми «Установить», чтобы распаковать игру.";
+                    statusLabel.Text = "Файл данных должен лежать рядом с установщиком.\r\nНажми «Установить», чтобы распаковать игру.";
                 }
                 catch (Exception ex)
                 {
@@ -162,9 +167,9 @@ namespace InstallerStub
 
         private void ExtractPayload()
         {
-            // Tail: marker + 4 x Int64 lengths (7za.exe, payload.7z, metadata.json, cover.png)
+            // Tail: marker + 3 x Int64 lengths (7za.exe, metadata.json, cover.png)
             var marker = Encoding.ASCII.GetBytes("FGPAYLOAD");
-            var tailSize = marker.Length + 32;
+            var tailSize = marker.Length + 24;
             var exe = File.ReadAllBytes(Application.ExecutablePath);
             if (exe.Length < tailSize) throw new Exception("Установщик повреждён.");
 
@@ -172,8 +177,8 @@ namespace InstallerStub
             for (int i = 0; i < marker.Length; i++)
                 if (exe[markerStart + i] != marker[i]) throw new Exception("Установщик повреждён.");
 
-            var lengths = new long[4];
-            for (int i = 0; i < 4; i++)
+            var lengths = new long[3];
+            for (int i = 0; i < 3; i++)
                 lengths[i] = BitConverter.ToInt64(exe, markerStart + marker.Length + i * 8);
 
             long total = lengths.Sum();
@@ -183,7 +188,7 @@ namespace InstallerStub
             tempDir = Path.Combine(Path.GetTempPath(), "fg_setup_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tempDir);
 
-            var names = new[] { "7za.exe", "payload.7z", "metadata.json", "cover.png" };
+            var names = new[] { "7za.exe", "metadata.json", "cover.png" };
             var offset = dataStart;
             for (int i = 0; i < 4; i++)
             {
@@ -192,6 +197,10 @@ namespace InstallerStub
                 File.WriteAllBytes(Path.Combine(tempDir, names[i]), exe.Skip(offset).Take(size).ToArray());
                 offset += size;
             }
+
+            var exeDir = Path.GetDirectoryName(Application.ExecutablePath) ?? "";
+            var baseName = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
+            payloadPath = Path.Combine(exeDir, baseName + ".data.7z");
         }
 
         private static string? FindGameExe(string dir)
