@@ -52,7 +52,7 @@
       var row = btn.closest('.user-row');
       var patch = {
         login: row.querySelector('.user-row__name').textContent.trim(),
-        title: row.querySelector('.user-title').value.trim(),
+        title: row.querySelector('.user-title').value.replace(/<[^>]*>/g, '').trim(),
         role: row.querySelector('.user-role').value,
         title_color: row.querySelector('.user-color').value,
         can_add_games: row.querySelector('.can-add').checked,

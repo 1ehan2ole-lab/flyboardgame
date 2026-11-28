@@ -14,8 +14,6 @@
 
     $('profileEmail').value = user.email || '';
     $('nickInput').value = user.login || '';
-    $('profileTitle').value = user.title || '(не задана)';
-    $('profileRole').value = user.role === 'admin' ? 'Администратор' : user.role === 'mod' ? 'Модератор' : 'Пользователь';
 
     $('profileForm').addEventListener('submit', function (e) {
       e.preventDefault();

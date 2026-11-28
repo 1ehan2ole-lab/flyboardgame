@@ -25,22 +25,13 @@
       <fieldset>
         <legend>Аккаунт</legend>
         <div class="field">
-          <label>Сейчас</label>
+          <label>Логин</label>
           <input type="text" id="profileEmail" readonly>
         </div>
         <div class="field">
-          <label for="nickInput">Новый ник</label>
+          <label for="nickInput">Отображаемый</label>
           <input type="text" id="nickInput" placeholder="Как тебя видят другие">
-          <span class="hint">Отображается в шапке и рядом с комментариями.</span>
-        </div>
-        <div class="field">
-          <label>Должность</label>
-          <input type="text" id="profileTitle" readonly>
-          <span class="hint">Должность задаёт администратор на странице «Права».</span>
-        </div>
-        <div class="field">
-          <label>Роль</label>
-          <input type="text" id="profileRole" readonly>
+          <span class="hint">Показывается в шапке и рядом с комментариями.</span>
         </div>
         <button class="btn btn--primary" type="submit">Сохранить ник</button>
         <span class="form-status" id="profileStatus"></span>
