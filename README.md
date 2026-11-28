@@ -12,7 +12,7 @@
 2. В разделе **SQL Editor** создай новый запрос, скопируй туда всё из `supabase/schema.sql` и нажми Run.
 3. В **Authentication → Providers → Email** при необходимости выключи подтверждение почты, чтобы пользователи входили сразу.
 4. В **Project Settings → API** скопируй **Project URL** и **anon public key** и пришли их мне — я подключу сайт к базе и обновлю публикацию.
-5. В **SQL Editor** выполни ещё `supabase/migration_moderators.sql`, `supabase/migration_nickname.sql`, `supabase/migration_nickname_auth.sql` и `supabase/migration_title_color.sql`. Последнее добавляет цветные приставки к никам. Для нового проекта выполни `schema.sql`, `migration_nickname_auth.sql` и `migration_title_color.sql`.
+5. В **SQL Editor** выполни ещё `supabase/migration_moderators.sql`, `supabase/migration_nickname.sql`, `supabase/migration_nickname_auth.sql`, `supabase/migration_title_color.sql` и `supabase/migration_replies.sql`. Последнее добавляет ответы на комментарии и удаление игр админом. Для нового проекта выполни `schema.sql`, `migration_nickname_auth.sql`, `migration_title_color.sql` и `migration_replies.sql`.
 6. Если после выполнения SQL сайт пишет, что функцию не найти, выполни в SQL Editor: `notify pgrst, 'reload schema';`
 
 ## Личный кабинет
@@ -47,6 +47,8 @@
 - Остальные пользователи могут писать комментарии под играми и удалять свои. Админ может удалить любой комментарий.
 - Регистрация и вход — на `login.html`, по нику и паролю. Пароли хранятся хэшами в таблице `accounts` базы данных. Email не используется.
 - В **«Кабинете»** (`profile.html`) каждый пользователь меняет свой ник. Должность задаёт администратор.
+- На странице игры можно отвечать на комментарии (кнопка «ответить»), ответы показываются вложенно.
+- Администратор на странице игры видит кнопку «Удалить игру» — она удаляет игру вместе с комментариями.
 
 ## Как добавить игру
 
@@ -57,6 +59,14 @@
 5. После добавления появится ссылка «Открыть страницу игры».
 
 Картинки можно выбрать файлом с компьютера (до 1,5 МБ) или вставить ссылку/путь к файлу.
+
+## Ссылки на игры
+
+Можно дать ссылку на Google Disk, но она должна быть **прямой на скачивание**, а не на страницу просмотра. В Google Disk: «Поделиться» → доступ «Все, у кого есть ссылка», затем замени ссылку на вид:
+
+`https://drive.usercontent.google.com/download?id=ID_ФАЙЛА&export=download&confirm=t`
+
+Где `ID_ФАЙЛА` — из обычной ссылки `drive.google.com/file/d/ID/view`. Для больших файлов Google может показывать предупреждение или ограничивать скачивания — надёжнее любой прямой хостинг.
 
 ## Публикация
 
@@ -85,4 +95,5 @@ supabase/migration_moderators.sql обновление для существую
 supabase/migration_nickname.sql смена ника для существующей базы
 supabase/migration_nickname_auth.sql вход по никам и паролям
 supabase/migration_title_color.sql цветные приставки к никам
+supabase/migration_replies.sql ответы на комментарии и удаление игр
 ```

@@ -127,6 +127,7 @@ img { display: block; max-width: 100%; }
 .btn--primary { background: #1a5fa8; border-color: #1a5fa8; color: #fff; }
 .btn--green { background: #5aa65b; border-color: #4f9a50; color: #fff; font-weight: 700; }
 .btn--blue { background: #2f8ec9; border-color: #2f8ec9; color: #fff; font-weight: 700; }
+.btn--danger { background: #c62828; border-color: #c62828; color: #fff; }
 .btn.is-empty { opacity: .6; }
 .btn--small { padding: 6px 11px; font-size: 13px; }
 
@@ -194,7 +195,9 @@ img { display: block; max-width: 100%; }
 .comment-head { font-size: 13px; color: #888; }
 .comment-head b { color: #222; }
 .comment-text { margin-top: 4px; font-size: 14px; }
-.comment-del { font-size: 12px; margin-left: 8px; }
+.comment-del, .comment-reply { font-size: 12px; margin-left: 8px; }
+.comment--child { margin-left: 22px; border-left: 2px solid #ddd; padding-left: 12px; }
+.comment-children { margin-top: 6px; }
 
 .user-row { border: 1px solid #d9d9d9; padding: 14px; margin-bottom: 12px; }
 .user-row__name { font-weight: 700; margin-bottom: 10px; }

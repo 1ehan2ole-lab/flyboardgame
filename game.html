@@ -62,6 +62,10 @@
         </div>
       </section>
 
+      <p id="adminGameActions" hidden style="margin-top:18px">
+        <button class="btn btn--small btn--danger" id="btnDeleteGame" type="button">Удалить игру</button>
+      </p>
+
       <section class="comments">
         <h2>Комментарии</h2>
         <p id="commentGuest" class="muted" hidden><a href="login.html">Войдите</a>, чтобы оставить комментарий.</p>
@@ -70,6 +74,7 @@
             <textarea id="commentText" placeholder="Написать комментарий"></textarea>
           </div>
           <button class="btn btn--primary btn--small" type="submit">Отправить</button>
+          <button class="btn btn--small" type="button" id="replyCancel" hidden>Отмена</button>
           <span class="form-status" id="commentStatus"></span>
         </form>
         <div id="commentList"></div>

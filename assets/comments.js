@@ -1,4 +1,4 @@
-/* Comments under games. Uses Supabase when configured, otherwise this browser only. */
+/* Comments, replies and title badges. Uses Supabase when configured. */
 (function (global) {
   'use strict';
 
@@ -43,6 +43,11 @@
     var user = auth ? auth.current() : null;
     var useDb = !!(global.DB && DB.enabled);
     var status = document.getElementById('commentStatus');
+    var form = document.getElementById('commentForm');
+    var field = document.getElementById('commentText');
+    var cancel = document.getElementById('replyCancel');
+    var replyTo = null;
+    var defaultPlaceholder = field.placeholder;
 
     function load() {
       if (useDb) {
@@ -56,6 +61,7 @@
               titleColor: row.title_color,
               rawUser: row.user_login,
               ownerId: row.user_id,
+              parentId: row.parent_id || null,
               date: isNaN(d.getTime()) ? '' : d.toLocaleDateString('ru-RU'),
               text: row.text
             };
@@ -63,8 +69,31 @@
         });
       }
       return Promise.resolve((read()[id] || []).map(function (c) {
-        return Object.assign({}, c, { rawUser: c.user, title: cleanTitle(c.title), titleColor: c.titleColor || '#d33' });
+        return Object.assign({}, c, {
+          rawUser: c.user, title: cleanTitle(c.title),
+          titleColor: c.titleColor || '#d33', parentId: c.parentId || null
+        });
       }));
+    }
+
+    function badge(c) {
+      return c.title
+        ? '<span class="title-badge" style="color:' + safeColor(c.titleColor) + '">[' + esc(c.title) + ']</span> '
+        : '';
+    }
+
+    function nodeHtml(c, all) {
+      var isOwn = user && (c.ownerId ? c.ownerId === user.id : c.rawUser === user.login);
+      var canDelete = user && (isOwn || (auth && auth.canModerate()));
+      var del = canDelete ? ' <a href="#" class="comment-del" data-id="' + esc(c.id) + '">удалить</a>' : '';
+      var reply = user ? ' <a href="#" class="comment-reply" data-id="' + esc(c.id) + '" data-user="' + esc(c.user) + '">ответить</a>' : '';
+      var children = all.filter(function (x) { return x.parentId === c.id; })
+        .map(function (x) { return nodeHtml(x, all); }).join('');
+      return '<div class="comment' + (c.parentId ? ' comment--child' : '') + '">' +
+        '<div class="comment-head">' + badge(c) + '<b>' + esc(c.user) + '</b> <span>' + esc(c.date) + '</span>' + del + reply + '</div>' +
+        '<div class="comment-text">' + esc(c.text).replace(/\n/g, '<br>') + '</div>' +
+        (children ? '<div class="comment-children">' + children + '</div>' : '') +
+      '</div>';
     }
 
     function render() {
@@ -73,24 +102,13 @@
           list.innerHTML = '<p class="muted">Комментариев пока нет.</p>';
           return;
         }
-        list.innerHTML = items.map(function (c) {
-          var isOwn = user && (c.ownerId ? c.ownerId === user.id : c.rawUser === user.login);
-          var canDelete = user && (isOwn || (auth && auth.canModerate()));
-          var del = canDelete ? ' <a href="#" class="comment-del" data-id="' + esc(c.id) + '">удалить</a>' : '';
-          var badge = c.title
-            ? '<span class="title-badge" style="color:' + safeColor(c.titleColor) + '">[' + esc(c.title) + ']</span> '
-            : '';
-          return '<div class="comment">' +
-            '<div class="comment-head">' + badge + '<b>' + esc(c.user) + '</b> <span>' + esc(c.date) + '</span>' + del + '</div>' +
-            '<div class="comment-text">' + esc(c.text).replace(/\n/g, '<br>') + '</div>' +
-          '</div>';
-        }).join('');
+        var roots = items.filter(function (c) { return !c.parentId; });
+        list.innerHTML = roots.map(function (c) { return nodeHtml(c, items); }).join('');
       }).catch(function () {
         list.innerHTML = '<p class="muted">Не удалось загрузить комментарии.</p>';
       });
     }
 
-    var form = document.getElementById('commentForm');
     var guest = document.getElementById('commentGuest');
     if (!user) {
       form.hidden = true;
@@ -100,20 +118,30 @@
       form.hidden = false;
     }
 
+    function resetReply() {
+      replyTo = null;
+      field.placeholder = defaultPlaceholder;
+      if (cancel) cancel.hidden = true;
+    }
+
+    if (cancel) {
+      cancel.addEventListener('click', function () { resetReply(); field.focus(); });
+    }
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var field = document.getElementById('commentText');
       var text = field.value.trim();
       if (!text || !user) return;
 
       function done() {
         field.value = '';
         status.textContent = '';
+        resetReply();
         render();
       }
 
       if (useDb) {
-        DB.addComment(id, text).then(done).catch(function (err) {
+        DB.addComment(id, text, replyTo).then(done).catch(function (err) {
           status.textContent = 'Не удалось отправить: ' + err.message;
         });
         return;
@@ -124,6 +152,7 @@
         id: 'c' + Date.now().toString(36),
         user: user.login,
         text: text,
+        parentId: replyTo,
         date: new Date().toLocaleDateString('ru-RU')
       });
       if (!save(all)) {
@@ -134,11 +163,20 @@
     });
 
     list.addEventListener('click', function (e) {
-      var link = e.target.closest('.comment-del');
-      if (!link) return;
+      var replyLink = e.target.closest('.comment-reply');
+      if (replyLink) {
+        e.preventDefault();
+        replyTo = replyLink.getAttribute('data-id');
+        field.placeholder = 'Ответить: ' + replyLink.getAttribute('data-user');
+        if (cancel) cancel.hidden = false;
+        field.focus();
+        return;
+      }
+      var delLink = e.target.closest('.comment-del');
+      if (!delLink) return;
       e.preventDefault();
       if (!global.confirm('Удалить комментарий?')) return;
-      var cid = link.getAttribute('data-id');
+      var cid = delLink.getAttribute('data-id');
 
       if (useDb) {
         DB.deleteComment(cid).then(render).catch(function (err) {

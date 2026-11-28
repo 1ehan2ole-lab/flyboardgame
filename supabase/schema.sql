@@ -27,6 +27,7 @@ create table if not exists public.comments (
   user_id uuid not null references public.profiles(id) on delete cascade,
   user_login text not null,
   text text not null,
+  parent_id uuid references public.comments(id) on delete cascade,
   created_at timestamptz not null default now()
 );
 

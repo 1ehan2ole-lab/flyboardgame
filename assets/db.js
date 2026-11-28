@@ -147,10 +147,21 @@
     return rpc('get_comments', { p_game_id: gameId }).then(function (rows) { return rows || []; });
   }
 
-  function addComment(gameId, text) {
+  function addComment(gameId, text, parentId) {
     var s = session();
     if (!s) throw new Error('Вы не вошли');
-    return rpc('add_comment', { p_token: s.token, p_game_id: gameId, p_text: text });
+    return rpc('add_comment', {
+      p_token: s.token,
+      p_game_id: gameId,
+      p_text: text,
+      p_parent_id: parentId || null
+    });
+  }
+
+  function deleteGame(id) {
+    var s = session();
+    if (!s) throw new Error('Вы не вошли');
+    return rpc('delete_game', { p_token: s.token, p_id: id });
   }
 
   function deleteComment(id) {
@@ -197,6 +208,7 @@
     comments: comments,
     addComment: addComment,
     deleteComment: deleteComment,
+    deleteGame: deleteGame,
     profiles: profiles,
     updateProfile: updateProfile,
     setNickname: setNickname

@@ -171,6 +171,26 @@
       btn.title = 'Ссылка не добавлена';
     }
     imageFallbacks(root);
+
+      if (window.Auth && Auth.isAdmin()) {
+        var actions = document.getElementById('adminGameActions');
+        actions.hidden = false;
+        document.getElementById('btnDeleteGame').addEventListener('click', function () {
+          if (!global.confirm('Удалить игру «' + item.title + '» и все комментарии к ней?')) return;
+          if (global.DB && DB.enabled) {
+            DB.deleteGame(item.id).then(function () {
+              global.location.href = 'index.html';
+            }).catch(function (err) {
+              global.alert('Не удалось удалить игру: ' + err.message);
+            });
+          } else {
+            var data = read();
+            data.games = (data.games || []).filter(function (g) { return g.id !== item.id; });
+            if (write(data)) global.location.href = 'index.html';
+            else global.alert('Не удалось удалить игру.');
+          }
+        });
+      }
     }
 
     if (global.DB && DB.enabled) {
