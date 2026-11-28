@@ -99,3 +99,19 @@ drop policy if exists "comments_delete_allowed" on public.comments;
 create policy "comments_delete_allowed" on public.comments for delete using (
   auth.uid() = user_id or public.is_admin() or public.can_moderate()
 );
+
+create or replace function public.set_my_nickname(new_nickname text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.profiles
+  set login = btrim(new_nickname)
+  where id = auth.uid();
+end;
+$$;
+
+revoke all on function public.set_my_nickname(text) from public;
+grant execute on function public.set_my_nickname(text) to authenticated;

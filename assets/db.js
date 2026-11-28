@@ -8,8 +8,8 @@
   var enabled = !!(base && key);
   var TOKEN_KEY = 'flyboardgame_sb_session_v1';
 
-  function emailFor(login) {
-    return String(login).indexOf('@') > 0 ? String(login) : String(login) + '@flyboard.game';
+  function emailFor(value) {
+    return String(value || '').trim();
   }
 
   function makeHeaders(token) {
@@ -83,7 +83,7 @@
     var email = emailFor(login);
     return request('/auth/v1/signup', {
       method: 'POST',
-      body: JSON.stringify({ email: email, password: password, data: { login: login } })
+      body: JSON.stringify({ email: email, password: password, data: { login: email.split('@')[0] } })
     }).then(function (body) {
       var token = body.access_token || (body.session && body.session.access_token);
       var user = body.user || (body.session && body.session.user);
@@ -135,6 +135,16 @@
 
   function profiles() {
     return request('/rest/v1/profiles?select=id,login,role,title,can_add_games,can_delete_comments,created_at&order=created_at.asc', {});
+  }
+
+  function setNickname(nickname) {
+    var s = session();
+    if (!s) throw new Error('Вы не вошли');
+    return request('/rest/v1/rpc/set_my_nickname', {
+      method: 'POST',
+      token: s.access_token,
+      body: JSON.stringify({ new_nickname: nickname })
+    });
   }
 
   function updateProfile(id, patch) {
@@ -208,6 +218,7 @@
     signOut: signOut,
     profiles: profiles,
     updateProfile: updateProfile,
+    setNickname: setNickname,
     games: games,
     addGame: addGame,
     comments: comments,

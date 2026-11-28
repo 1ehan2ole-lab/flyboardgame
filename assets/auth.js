@@ -124,7 +124,7 @@
       nav.innerHTML = '<a href="login.html">Войти</a>';
       return;
     }
-    var links = '';
+    var links = '<a href="profile.html">Кабинет</a>';
     if (canAddGames()) links += '<a href="add.html">Добавить игру</a>';
     if (isAdmin()) links += '<a href="users.html">Права</a>';
     nav.innerHTML = links +

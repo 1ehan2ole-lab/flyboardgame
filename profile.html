@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Личный кабинет</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html">FlyBoardGame</a>
+      <nav class="nav">
+        <a href="index.html">Игры</a>
+        <span id="authNav"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container add-page">
+    <h1 class="page-title">Личный кабинет</h1>
+    <p class="empty-list" id="noAccess" hidden>Чтобы изменить ник, <a href="login.html">войди</a>.</p>
+
+    <form class="add-form" id="profileForm">
+      <fieldset>
+        <legend>Аккаунт</legend>
+        <div class="field">
+          <label>Почта</label>
+          <input type="text" id="profileEmail" readonly>
+        </div>
+        <div class="field">
+          <label for="nickInput">Ник</label>
+          <input type="text" id="nickInput" placeholder="Как тебя видят другие">
+          <span class="hint">Отображается в шапке и рядом с комментариями.</span>
+        </div>
+        <div class="field">
+          <label>Должность</label>
+          <input type="text" id="profileTitle" readonly>
+          <span class="hint">Должность задаёт администратор на странице «Права».</span>
+        </div>
+        <div class="field">
+          <label>Роль</label>
+          <input type="text" id="profileRole" readonly>
+        </div>
+        <button class="btn btn--primary" type="submit">Сохранить ник</button>
+        <span class="form-status" id="profileStatus"></span>
+      </fieldset>
+    </form>
+  </main>
+
+  <footer class="site-footer"><div class="container">© FlyBoardGame</div></footer>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/db.js"></script>
+  <script src="assets/auth.js"></script>
+  <script src="assets/profile.js"></script>
+</body>
+</html>
