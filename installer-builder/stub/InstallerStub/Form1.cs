@@ -162,27 +162,36 @@ namespace InstallerStub
 
         private void ExtractPayload()
         {
+            // Tail: marker + 4 x Int64 lengths (7za.exe, payload.7z, metadata.json, cover.png)
             var marker = Encoding.ASCII.GetBytes("FGPAYLOAD");
+            var tailSize = marker.Length + 32;
             var exe = File.ReadAllBytes(Application.ExecutablePath);
-            if (exe.Length < marker.Length + 8) throw new Exception("Установщик повреждён.");
+            if (exe.Length < tailSize) throw new Exception("Установщик повреждён.");
 
-            var lengthBytes = new byte[8];
-            Array.Copy(exe, exe.Length - 8, lengthBytes, 0, 8);
-            var zipLength = BitConverter.ToInt64(lengthBytes, 0);
-            var markerStart = exe.Length - 8 - marker.Length;
-            if (zipLength <= 0 || zipLength > exe.Length) throw new Exception("Установщик повреждён.");
-            var zipStart = markerStart - (int)zipLength;
-            if (zipStart < 0) throw new Exception("Установщик повреждён.");
-
+            var markerStart = exe.Length - tailSize;
             for (int i = 0; i < marker.Length; i++)
                 if (exe[markerStart + i] != marker[i]) throw new Exception("Установщик повреждён.");
 
+            var lengths = new long[4];
+            for (int i = 0; i < 4; i++)
+                lengths[i] = BitConverter.ToInt64(exe, markerStart + marker.Length + i * 8);
+
+            long total = lengths.Sum();
+            var dataStart = markerStart - (int)total;
+            if (dataStart < 0 || total > exe.Length) throw new Exception("Установщик повреждён.");
+
             tempDir = Path.Combine(Path.GetTempPath(), "fg_setup_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tempDir);
-            var zipPath = Path.Combine(tempDir, "payload.zip");
-            File.WriteAllBytes(zipPath, exe.Skip(zipStart).Take((int)zipLength).ToArray());
-            ZipFile.ExtractToDirectory(zipPath, tempDir);
-            File.Delete(zipPath);
+
+            var names = new[] { "7za.exe", "payload.7z", "metadata.json", "cover.png" };
+            var offset = dataStart;
+            for (int i = 0; i < 4; i++)
+            {
+                var size = (int)lengths[i];
+                if (size < 0) throw new Exception("Установщик повреждён.");
+                File.WriteAllBytes(Path.Combine(tempDir, names[i]), exe.Skip(offset).Take(size).ToArray());
+                offset += size;
+            }
         }
 
         private static string? FindGameExe(string dir)

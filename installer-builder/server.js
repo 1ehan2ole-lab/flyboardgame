@@ -54,9 +54,6 @@ async function build(body, res) {
     return sendJson(res, 500, { error: 'Не найдены файлы 7za.exe или InstallerStub.exe в папке tools.' });
   }
 
-  const staleZip = path.join(ROOT, 'tools', 'payload.zip');
-  if (fs.existsSync(staleZip)) fs.unlinkSync(staleZip);
-
   const stamp = Date.now().toString(36);
   const work = path.join(TEMP, 'build-' + stamp);
   fs.mkdirSync(work, { recursive: true });
@@ -84,19 +81,20 @@ async function build(body, res) {
       path.join(work, 'cover.png')
     ]);
 
-    // Container with extractor (stored, no double compression)
-    fs.copyFileSync(SEVENZA, path.join(work, '7za.exe'));
-    const zipPath = path.join(work, 'payload.zip');
-    await run(SEVENZA, [
-      'a', '-tzip', '-mx=0', zipPath,
-      '7za.exe', 'payload.7z', 'metadata.json', 'cover.png'
-    ], work);
-
-    const zipBytes = fs.readFileSync(zipPath);
+    // Append raw files with a length index — no ZIP, so no 2 GB limit
     const stubBytes = fs.readFileSync(STUB);
-    const len = Buffer.alloc(8);
-    len.writeBigInt64LE(BigInt(zipBytes.length));
-    const exeBytes = Buffer.concat([stubBytes, zipBytes, MARKER, len]);
+    const parts = [
+      fs.readFileSync(SEVENZA),
+      fs.readFileSync(path.join(work, 'payload.7z')),
+      fs.readFileSync(path.join(work, 'metadata.json')),
+      fs.readFileSync(path.join(work, 'cover.png'))
+    ];
+    const index = parts.map(buf => {
+      const b = Buffer.alloc(8);
+      b.writeBigInt64LE(BigInt(buf.length));
+      return b;
+    });
+    const exeBytes = Buffer.concat([stubBytes, ...parts, MARKER, ...index]);
 
     const fileName = safeName(body.outputName || title) + '.exe';
     const outPath = path.join(OUT, fileName);
@@ -113,10 +111,6 @@ async function build(body, res) {
     sendJson(res, 500, { error: err.message });
   } finally {
     try { fs.rmSync(work, { recursive: true, force: true }); } catch {}
-    for (const p of ['payload.zip']) {
-      const p1 = path.join(ROOT, 'tools', p);
-      if (fs.existsSync(p1)) fs.unlinkSync(p1);
-    }
   }
 }
 
