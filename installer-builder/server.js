@@ -81,30 +81,50 @@ async function build(body, res) {
       path.join(work, 'cover.png')
     ]);
 
-    // Append raw files with a length index — no ZIP, so no 2 GB limit
+    // Append files as streams with a length index — no 2 GB memory limit
     const stubBytes = fs.readFileSync(STUB);
     const parts = [
-      fs.readFileSync(SEVENZA),
-      fs.readFileSync(path.join(work, 'payload.7z')),
-      fs.readFileSync(path.join(work, 'metadata.json')),
-      fs.readFileSync(path.join(work, 'cover.png'))
+      SEVENZA,
+      path.join(work, 'payload.7z'),
+      path.join(work, 'metadata.json'),
+      path.join(work, 'cover.png')
     ];
-    const index = parts.map(buf => {
-      const b = Buffer.alloc(8);
-      b.writeBigInt64LE(BigInt(buf.length));
-      return b;
-    });
-    const exeBytes = Buffer.concat([stubBytes, ...parts, MARKER, ...index]);
+    const sizes = parts.map(p => fs.statSync(p).size);
 
     const fileName = safeName(body.outputName || title) + '.exe';
     const outPath = path.join(OUT, fileName);
-    fs.writeFileSync(outPath, exeBytes);
+
+    await new Promise((resolve, reject) => {
+      const output = fs.createWriteStream(outPath);
+      output.on('error', reject);
+      output.on('finish', resolve);
+      output.write(stubBytes);
+
+      let i = 0;
+      function nextPart() {
+        if (i >= parts.length) {
+          output.write(MARKER);
+          sizes.forEach(size => {
+            const b = Buffer.alloc(8);
+            b.writeBigInt64LE(BigInt(size));
+            output.write(b);
+          });
+          output.end();
+          return;
+        }
+        const input = fs.createReadStream(parts[i]);
+        input.on('error', reject);
+        input.on('end', () => { i++; nextPart(); });
+        input.pipe(output, { end: false });
+      }
+      nextPart();
+    });
 
     sendJson(res, 200, {
       ok: true,
       file: fileName,
-      size: exeBytes.length,
-      sourceSize: fs.statSync(path.join(work, 'payload.7z')).size,
+      size: fs.statSync(outPath).size,
+      sourceSize: sizes[1],
       url: '/output/' + encodeURIComponent(fileName)
     });
   } catch (err) {
