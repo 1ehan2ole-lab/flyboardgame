@@ -30,8 +30,9 @@ img { display: block; max-width: 100%; }
 }
 .logo { font-size: 18px; font-weight: 700; color: #222; }
 .logo:hover { text-decoration: none; }
-.nav { margin-left: auto; display: flex; gap: 18px; font-size: 14px; }
+.nav { margin-left: auto; display: flex; align-items: center; gap: 18px; font-size: 14px; }
 .nav a { color: #444; }
+#authNav { display: inline-flex; align-items: center; gap: 18px; }
 
 /* Home */
 .page-title { font-size: 24px; font-weight: 600; margin: 28px 0 14px; }
@@ -208,5 +209,5 @@ img { display: block; max-width: 100%; }
   .spec-grid { gap: 20px; }
   .game-main { flex-direction: column; }
   .game-cover { max-width: 100%; width: 100%; }
-  .nav { gap: 12px; }
+  .nav, #authNav { gap: 12px; }
 }
