@@ -177,6 +177,24 @@
         $('fTitle').focus();
         return;
       }
+      function finish() {
+        var link = '<a href="game.html?id=' + encodeURIComponent(game.id) + '">Открыть страницу игры</a>';
+        clearForm();
+        status('Игра «' + Store.esc(game.title) + '» добавлена. ' + link, true, true);
+      }
+
+      if (window.DB && DB.enabled) {
+        DB.games().then(function (list) {
+          if (list.some(function (g) { return g.id === game.id; })) {
+            game.id = game.id + '-' + Date.now().toString(36).slice(-4);
+          }
+          return DB.addGame(game);
+        }).then(finish).catch(function (err) {
+          status('Не удалось добавить игру: ' + err.message, false);
+        });
+        return;
+      }
+
       var exists = (data.games || []).some(function (g) { return g.id === game.id; });
       if (exists) game.id = game.id + '-' + Date.now().toString(36).slice(-4);
       data.games = data.games || [];
@@ -185,9 +203,7 @@
         status('Не удалось сохранить игру в браузере.', false);
         return;
       }
-      var link = '<a href="game.html?id=' + encodeURIComponent(game.id) + '">Открыть страницу игры</a>';
-      clearForm();
-      status('Игра «' + Store.esc(game.title) + '» добавлена. ' + link, true, true);
+      finish();
     });
 
     $('btnClear').addEventListener('click', function () { clearForm(); status('Форма очищена.'); });

@@ -1,4 +1,4 @@
-/* Comments under each game, stored in this browser. */
+/* Comments under games. Uses Supabase when configured, otherwise this browser only. */
 (function (global) {
   'use strict';
 
@@ -31,25 +31,45 @@
     if (!list) return;
 
     var id = new URLSearchParams(global.location.search).get('id') || '';
-    var data = read();
-    data[id] = data[id] || [];
     var auth = global.Auth;
     var user = auth ? auth.current() : null;
+    var useDb = !!(global.DB && DB.enabled);
+    var status = document.getElementById('commentStatus');
+
+    function load() {
+      if (useDb) {
+        return DB.comments(id).then(function (rows) {
+          return (rows || []).map(function (row) {
+            var d = new Date(row.created_at);
+            return {
+              id: row.id,
+              user: row.user_login,
+              date: isNaN(d.getTime()) ? '' : d.toLocaleDateString('ru-RU'),
+              text: row.text
+            };
+          });
+        });
+      }
+      return Promise.resolve(read()[id] || []);
+    }
 
     function render() {
-      var items = read()[id] || [];
-      if (!items.length) {
-        list.innerHTML = '<p class="muted">Комментариев пока нет.</p>';
-        return;
-      }
-      list.innerHTML = items.map(function (c) {
-        var canDelete = user && (user.login === c.user || user.role === 'admin');
-        var del = canDelete ? ' <a href="#" class="comment-del" data-id="' + esc(c.id) + '">удалить</a>' : '';
-        return '<div class="comment">' +
-          '<div class="comment-head"><b>' + esc(c.user) + '</b> <span>' + esc(c.date) + '</span>' + del + '</div>' +
-          '<div class="comment-text">' + esc(c.text).replace(/\n/g, '<br>') + '</div>' +
-        '</div>';
-      }).join('');
+      load().then(function (items) {
+        if (!items.length) {
+          list.innerHTML = '<p class="muted">Комментариев пока нет.</p>';
+          return;
+        }
+        list.innerHTML = items.map(function (c) {
+          var canDelete = user && (user.login === c.user || user.role === 'admin');
+          var del = canDelete ? ' <a href="#" class="comment-del" data-id="' + esc(c.id) + '">удалить</a>' : '';
+          return '<div class="comment">' +
+            '<div class="comment-head"><b>' + esc(c.user) + '</b> <span>' + esc(c.date) + '</span>' + del + '</div>' +
+            '<div class="comment-text">' + esc(c.text).replace(/\n/g, '<br>') + '</div>' +
+          '</div>';
+        }).join('');
+      }).catch(function () {
+        list.innerHTML = '<p class="muted">Не удалось загрузить комментарии.</p>';
+      });
     }
 
     var form = document.getElementById('commentForm');
@@ -66,7 +86,20 @@
       e.preventDefault();
       var field = document.getElementById('commentText');
       var text = field.value.trim();
-      if (!text) return;
+      if (!text || !user) return;
+
+      function done() {
+        field.value = '';
+        status.textContent = '';
+        render();
+      }
+
+      if (useDb) {
+        DB.addComment(id, text).then(done).catch(function (err) {
+          status.textContent = 'Не удалось отправить: ' + err.message;
+        });
+        return;
+      }
       var all = read();
       all[id] = all[id] || [];
       all[id].push({
@@ -76,12 +109,10 @@
         date: new Date().toLocaleDateString('ru-RU')
       });
       if (!save(all)) {
-        document.getElementById('commentStatus').textContent = 'Не удалось сохранить комментарий.';
+        status.textContent = 'Не удалось сохранить комментарий.';
         return;
       }
-      field.value = '';
-      document.getElementById('commentStatus').textContent = '';
-      render();
+      done();
     });
 
     list.addEventListener('click', function (e) {
@@ -89,8 +120,16 @@
       if (!link) return;
       e.preventDefault();
       if (!global.confirm('Удалить комментарий?')) return;
+      var cid = link.getAttribute('data-id');
+
+      if (useDb) {
+        DB.deleteComment(cid).then(render).catch(function (err) {
+          status.textContent = 'Не удалось удалить: ' + err.message;
+        });
+        return;
+      }
       var all = read();
-      all[id] = (all[id] || []).filter(function (c) { return c.id !== link.getAttribute('data-id'); });
+      all[id] = (all[id] || []).filter(function (c) { return c.id !== cid; });
       save(all);
       render();
     });

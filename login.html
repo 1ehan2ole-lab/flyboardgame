@@ -53,27 +53,36 @@
       </form>
     </div>
 
-    <p class="auth-hint">Администратор: логин <b>admin</b>, пароль <b>admin123</b>. Только он видит кнопку «Добавить игру».</p>
+    <p class="auth-hint">Первый зарегистрированный пользователь становится администратором и видит кнопку «Добавить игру». Остальные могут писать комментарии.</p>
   </main>
 
   <footer class="site-footer"><div class="container">© FlyBoardGame</div></footer>
 
+  <script src="assets/config.js"></script>
+  <script src="assets/db.js"></script>
   <script src="assets/auth.js"></script>
   <script>
     (function () {
       var status = document.getElementById('authStatus');
       function result(res) {
-        status.textContent = res.error || '';
+        status.textContent = res.pending ? 'Подтвердите регистрацию по письму, затем войдите.' : (res.error || '');
         status.className = 'form-status' + (res.ok ? ' ok' : ' error');
-        if (res.ok) window.location.href = 'index.html';
+        if (res.ok && !res.pending) window.location.href = 'index.html';
+      }
+      async function handle(promise) {
+        try { result(await promise); }
+        catch (err) {
+          status.textContent = err.message || 'Ошибка';
+          status.className = 'form-status error';
+        }
       }
       document.getElementById('loginForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        result(Auth.login(document.getElementById('loginName').value, document.getElementById('loginPass').value));
+        handle(Auth.login(document.getElementById('loginName').value, document.getElementById('loginPass').value));
       });
       document.getElementById('regForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        result(Auth.register(document.getElementById('regName').value, document.getElementById('regPass').value));
+        handle(Auth.register(document.getElementById('regName').value, document.getElementById('regPass').value));
       });
     })();
   </script>

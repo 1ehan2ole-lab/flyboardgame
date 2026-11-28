@@ -47,6 +47,7 @@
   }
 
   function current() {
+    if (global.DB && DB.enabled) return DB.current();
     var name = null;
     try { name = global.localStorage.getItem(SESSION_KEY); } catch (e) {}
     return name ? find(name) : null;
@@ -57,6 +58,7 @@
   }
 
   function register(login, password) {
+    if (global.DB && DB.enabled) return DB.signUp(login, password);
     login = String(login || '').trim();
     password = String(password || '');
     if (login.length < 3) return { ok: false, error: 'Логин — минимум 3 символа.' };
@@ -76,6 +78,7 @@
   }
 
   function login(name, password) {
+    if (global.DB && DB.enabled) return DB.signIn(name, password);
     var user = find(String(name || '').trim());
     if (!user || user.pass !== hash(password)) {
       return { ok: false, error: 'Неправильный логин или пароль.' };
@@ -86,7 +89,10 @@
   }
 
   function logout() {
-    try { global.localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    if (global.DB && DB.enabled) DB.signOut();
+    else {
+      try { global.localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    }
     renderNav();
   }
 
@@ -116,6 +122,11 @@
   }
 
   function init() {
+    if (global.DB && DB.enabled) {
+      renderNav();
+      DB.refresh().then(renderNav).catch(function () {});
+      return;
+    }
     var list = read();
     if (!list.length) {
       list.push({

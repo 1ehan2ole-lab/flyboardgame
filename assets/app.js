@@ -80,6 +80,12 @@
     var all = games();
     noGames.hidden = all.length !== 0;
 
+    function setData(list) {
+      all = list;
+      noGames.hidden = all.length !== 0;
+      render();
+    }
+
     function render() {
       var query = (input.value || '').trim().toLowerCase();
       var list = all.filter(function (g) {
@@ -106,6 +112,9 @@
 
     input.addEventListener('input', render);
     render();
+    if (global.DB && DB.enabled) {
+      DB.games().then(setData).catch(function () {});
+    }
   }
 
   function initGame() {
@@ -113,11 +122,13 @@
     if (!root) return;
 
     var params = new URLSearchParams(global.location.search);
-    var item = game(params.get('id'));
-    if (!item) {
-      document.getElementById('notFound').hidden = false;
-      return;
-    }
+    var wanted = params.get('id');
+
+    function show(item) {
+      if (!item) {
+        document.getElementById('notFound').hidden = false;
+        return;
+      }
 
     document.title = 'Скачать ' + item.title + ' | ' + (site().title || 'FlyBoardGame');
     document.getElementById('gTitle').textContent = item.title;
@@ -164,6 +175,17 @@
       }
     });
     imageFallbacks(root);
+    }
+
+    if (global.DB && DB.enabled) {
+      DB.games().then(function (list) {
+        var found = null;
+        list.forEach(function (g) { if (g.id === wanted) found = g; });
+        show(found);
+      }).catch(function () { show(game(wanted)); });
+    } else {
+      show(game(wanted));
+    }
   }
 
   function init() {
