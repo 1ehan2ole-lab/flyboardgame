@@ -72,7 +72,12 @@
       async function handle(promise) {
         try { result(await promise); }
         catch (err) {
-          status.textContent = err.message || 'Ошибка';
+          var msg = err.message || 'Ошибка';
+          if (msg.indexOf('Invalid login credentials') !== -1) msg = 'Неправильный логин или пароль.';
+          if (msg.indexOf('User already registered') !== -1) msg = 'Такой пользователь уже есть.';
+          if (msg.toLowerCase().indexOf('password should be') !== -1) msg = 'Пароль слишком короткий.';
+          if (msg.toLowerCase().indexOf('unable to validate email') !== -1) msg = 'Некорректный логин.';
+          status.textContent = msg;
           status.className = 'form-status error';
         }
       }
