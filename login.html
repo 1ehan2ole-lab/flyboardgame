@@ -77,6 +77,7 @@
           if (msg.indexOf('User already registered') !== -1) msg = 'Такой пользователь уже есть.';
           if (msg.toLowerCase().indexOf('password should be') !== -1) msg = 'Пароль слишком короткий.';
           if (msg.toLowerCase().indexOf('unable to validate email') !== -1) msg = 'Некорректный логин.';
+          if (msg.toLowerCase().indexOf('rate limit') !== -1) msg = 'Слишком много попыток регистрации. Выключи подтверждение почты в Supabase → Authentication → Providers → Email и подожди немного.';
           status.textContent = msg;
           status.className = 'form-status error';
         }
