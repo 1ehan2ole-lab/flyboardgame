@@ -117,10 +117,11 @@
 
   function displayName(user) {
     if (!user) return '';
-    var badge = user.title
-      ? ' <span class="title-badge" style="color:' + safeColor(user.title_color) + '">[' + esc(user.title) + ']</span>'
+    var title = String(user.title || '').replace(/<[^>]*>/g, '').trim();
+    var badge = title
+      ? '<span class="title-badge" style="color:' + safeColor(user.title_color) + '">[' + esc(title) + ']</span> '
       : '';
-    return esc(user.login) + badge;
+    return badge + esc(user.login);
   }
 
   function renderNav() {

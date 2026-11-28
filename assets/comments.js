@@ -14,6 +14,10 @@
     return /^#[0-9a-f]{6}$/i.test(String(value || '')) ? value : '#d33';
   }
 
+  function cleanTitle(value) {
+    return String(value || '').replace(/<[^>]*>/g, '').trim();
+  }
+
   function read() {
     try {
       var raw = global.localStorage.getItem(KEY);
@@ -47,9 +51,9 @@
             var d = new Date(row.created_at);
             return {
               id: row.id,
-              user: row.user_login + (row.title
-                ? ' <span class="title-badge" style="color:' + safeColor(row.title_color) + '">[' + esc(row.title) + ']</span>'
-                : ''),
+              user: row.user_login,
+              title: cleanTitle(row.title),
+              titleColor: row.title_color,
               rawUser: row.user_login,
               ownerId: row.user_id,
               date: isNaN(d.getTime()) ? '' : d.toLocaleDateString('ru-RU'),
@@ -59,7 +63,7 @@
         });
       }
       return Promise.resolve((read()[id] || []).map(function (c) {
-        return Object.assign({}, c, { rawUser: c.user });
+        return Object.assign({}, c, { rawUser: c.user, title: cleanTitle(c.title), titleColor: c.titleColor || '#d33' });
       }));
     }
 
@@ -73,8 +77,11 @@
           var isOwn = user && (c.ownerId ? c.ownerId === user.id : c.rawUser === user.login);
           var canDelete = user && (isOwn || (auth && auth.canModerate()));
           var del = canDelete ? ' <a href="#" class="comment-del" data-id="' + esc(c.id) + '">удалить</a>' : '';
+          var badge = c.title
+            ? '<span class="title-badge" style="color:' + safeColor(c.titleColor) + '">[' + esc(c.title) + ']</span> '
+            : '';
           return '<div class="comment">' +
-            '<div class="comment-head"><b>' + esc(c.user) + '</b> <span>' + esc(c.date) + '</span>' + del + '</div>' +
+            '<div class="comment-head">' + badge + '<b>' + esc(c.user) + '</b> <span>' + esc(c.date) + '</span>' + del + '</div>' +
             '<div class="comment-text">' + esc(c.text).replace(/\n/g, '<br>') + '</div>' +
           '</div>';
         }).join('');
