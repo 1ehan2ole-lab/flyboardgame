@@ -10,6 +10,10 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  function safeColor(value) {
+    return /^#[0-9a-f]{6}$/i.test(String(value || '')) ? value : '#d33';
+  }
+
   function read() {
     try {
       var raw = global.localStorage.getItem(KEY);
@@ -43,7 +47,9 @@
             var d = new Date(row.created_at);
             return {
               id: row.id,
-              user: row.user_login + (row.title ? ' [' + row.title + ']' : ''),
+              user: row.user_login + (row.title
+                ? ' <span class="title-badge" style="color:' + safeColor(row.title_color) + '">[' + esc(row.title) + ']</span>'
+                : ''),
               rawUser: row.user_login,
               ownerId: row.user_id,
               date: isNaN(d.getTime()) ? '' : d.toLocaleDateString('ru-RU'),

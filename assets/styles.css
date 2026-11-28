@@ -181,6 +181,7 @@ img { display: block; max-width: 100%; }
 
 /* Accounts and comments */
 .nav-user { color: #777; font-size: 13px; }
+.title-badge { font-weight: 700; }
 .auth-page { max-width: 760px; }
 .auth-box { max-width: 460px; }
 .auth-hint { font-size: 13px; color: #666; margin-top: 18px; }

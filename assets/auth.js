@@ -111,9 +111,16 @@
     return !!(user && (user.role === 'admin' || user.can_delete_comments));
   }
 
+  function safeColor(value) {
+    return /^#[0-9a-f]{6}$/i.test(String(value || '')) ? value : '#d33';
+  }
+
   function displayName(user) {
     if (!user) return '';
-    return user.login + (user.title ? ' [' + user.title + ']' : '');
+    var badge = user.title
+      ? ' <span class="title-badge" style="color:' + safeColor(user.title_color) + '">[' + esc(user.title) + ']</span>'
+      : '';
+    return esc(user.login) + badge;
   }
 
   function renderNav() {
@@ -128,7 +135,7 @@
     if (canAddGames()) links += '<a href="add.html">Добавить игру</a>';
     if (isAdmin()) links += '<a href="users.html">Права</a>';
     nav.innerHTML = links +
-      '<span class="nav-user">' + esc(displayName(user)) + '</span>' +
+      '<span class="nav-user">' + displayName(user) + '</span>' +
       '<a href="#" id="logoutLink">Выйти</a>';
     var out = document.getElementById('logoutLink');
     if (out) out.addEventListener('click', function (e) {

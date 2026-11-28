@@ -17,6 +17,8 @@
       '<div class="user-row__fields">' +
         '<div class="field"><label>Должность (в скобках)</label>' +
           '<input type="text" class="user-title" value="' + esc(user.title || '') + '" placeholder="Например, Модератор"></div>' +
+        '<div class="field"><label>Цвет приставки</label>' +
+          '<input type="color" class="user-color" value="' + (/^#[0-9a-f]{6}$/i.test(user.title_color || '') ? user.title_color : '#d33') + '"></div>' +
         '<div class="field"><label>Роль</label>' +
           '<select class="user-role">' +
             '<option value="user"' + (user.role === 'user' ? ' selected' : '') + '>Пользователь</option>' +
@@ -49,8 +51,10 @@
       if (!btn) return;
       var row = btn.closest('.user-row');
       var patch = {
+        login: row.querySelector('.user-row__name').textContent.trim(),
         title: row.querySelector('.user-title').value.trim(),
         role: row.querySelector('.user-role').value,
+        title_color: row.querySelector('.user-color').value,
         can_add_games: row.querySelector('.can-add').checked,
         can_delete_comments: row.querySelector('.can-mod').checked
       };

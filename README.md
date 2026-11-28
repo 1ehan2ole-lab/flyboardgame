@@ -12,7 +12,8 @@
 2. В разделе **SQL Editor** создай новый запрос, скопируй туда всё из `supabase/schema.sql` и нажми Run.
 3. В **Authentication → Providers → Email** при необходимости выключи подтверждение почты, чтобы пользователи входили сразу.
 4. В **Project Settings → API** скопируй **Project URL** и **anon public key** и пришли их мне — я подключу сайт к базе и обновлю публикацию.
-5. В **SQL Editor** выполни ещё `supabase/migration_moderators.sql`, `supabase/migration_nickname.sql` и `supabase/migration_nickname_auth.sql`. Последнее включает вход по никам без почты. Для нового проекта выполни `schema.sql` и `migration_nickname_auth.sql`.
+5. В **SQL Editor** выполни ещё `supabase/migration_moderators.sql`, `supabase/migration_nickname.sql`, `supabase/migration_nickname_auth.sql` и `supabase/migration_title_color.sql`. Последнее добавляет цветные приставки к никам. Для нового проекта выполни `schema.sql`, `migration_nickname_auth.sql` и `migration_title_color.sql`.
+6. Если после выполнения SQL сайт пишет, что функцию не найти, выполни в SQL Editor: `notify pgrst, 'reload schema';`
 
 ## Личный кабинет
 
@@ -27,7 +28,7 @@
 - право удалять комментарии;
 - должность — она показывается в нике в квадратных скобках, например `admin [Владелец]`.
 
-Должность видна в шапке сайта и рядом с комментариями.
+Должность видна в шапке сайта и рядом с комментариями в квадратных скобках. Цвет приставки выбирается полем «Цвет приставки» (красный по умолчанию).
 
 ## Открытие
 
@@ -83,4 +84,5 @@ supabase/schema.sql схема базы данных
 supabase/migration_moderators.sql обновление для существующей базы
 supabase/migration_nickname.sql смена ника для существующей базы
 supabase/migration_nickname_auth.sql вход по никам и паролям
+supabase/migration_title_color.sql цветные приставки к никам
 ```

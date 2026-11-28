@@ -79,6 +79,7 @@
       email: s.nickname,
       role: s.role,
       title: s.title || '',
+      title_color: s.title_color || '#d33',
       can_add_games: !!s.can_add_games,
       can_delete_comments: !!s.can_delete_comments
     };
@@ -171,6 +172,7 @@
       p_nickname: patch.login || patch.nickname,
       p_role: patch.role,
       p_title: patch.title || '',
+      p_title_color: patch.title_color || '#d33',
       p_can_add: !!patch.can_add_games,
       p_can_mod: !!patch.can_delete_comments
     });

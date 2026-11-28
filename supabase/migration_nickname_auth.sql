@@ -9,6 +9,7 @@ create table if not exists public.accounts (
   password_hash text not null,
   role text not null default 'user' check (role in ('user', 'mod', 'admin')),
   title text not null default '',
+  title_color text not null default '',
   can_add_games boolean not null default false,
   can_delete_comments boolean not null default false,
   created_at timestamptz not null default now()
@@ -65,6 +66,7 @@ declare v json;
 begin
   select json_build_object(
     'id', a.id, 'nickname', a.nickname, 'role', a.role, 'title', a.title,
+    'title_color', a.title_color,
     'can_add_games', a.can_add_games, 'can_delete_comments', a.can_delete_comments
   ) into v
   from public.sessions s join public.accounts a on a.id = s.account_id
@@ -100,6 +102,7 @@ begin
   return coalesce((
     select json_agg(json_build_object(
       'id', id, 'login', nickname, 'role', role, 'title', title,
+      'title_color', title_color,
       'can_add_games', can_add_games, 'can_delete_comments', can_delete_comments,
       'created_at', created_at
     ) order by created_at)
@@ -109,7 +112,7 @@ end; $$;
 
 create or replace function public.admin_update_account(
   p_token text, p_id uuid, p_nickname text, p_role text, p_title text,
-  p_can_add boolean, p_can_mod boolean
+  p_title_color text, p_can_add boolean, p_can_mod boolean
 )
 returns void language plpgsql security definer set search_path = public as $$
 declare v_caller json;
@@ -120,6 +123,7 @@ begin
   end if;
   update public.accounts
   set nickname = btrim(p_nickname), role = p_role, title = btrim(p_title),
+      title_color = p_title_color,
       can_add_games = p_can_add, can_delete_comments = p_can_mod
   where id = p_id;
 end; $$;
@@ -146,7 +150,8 @@ create or replace function public.get_comments(p_game_id text)
 returns json language sql security definer set search_path = public as $$
   select coalesce(json_agg(json_build_object(
     'id', c.id, 'user_login', a.nickname, 'user_id', c.user_id,
-    'title', a.title, 'text', c.text, 'created_at', c.created_at
+    'title', a.title, 'title_color', a.title_color,
+    'text', c.text, 'created_at', c.created_at
   ) order by c.created_at), '[]'::json)
   from public.comments c join public.accounts a on a.id = c.user_id
   where c.game_id = p_game_id;
@@ -185,7 +190,7 @@ revoke all on function public.account_from_token(text) from public;
 revoke all on function public.logout_account(text) from public;
 revoke all on function public.set_my_nickname_token(text, text) from public;
 revoke all on function public.get_accounts(text) from public;
-revoke all on function public.admin_update_account(text, uuid, text, text, text, boolean, boolean) from public;
+revoke all on function public.admin_update_account(text, uuid, text, text, text, text, boolean, boolean) from public;
 revoke all on function public.get_games() from public;
 revoke all on function public.add_game(text, jsonb) from public;
 revoke all on function public.get_comments(text) from public;
@@ -198,9 +203,11 @@ grant execute on function public.account_from_token(text) to anon, authenticated
 grant execute on function public.logout_account(text) to anon, authenticated;
 grant execute on function public.set_my_nickname_token(text, text) to anon, authenticated;
 grant execute on function public.get_accounts(text) to anon, authenticated;
-grant execute on function public.admin_update_account(text, uuid, text, text, text, boolean, boolean) to anon, authenticated;
+grant execute on function public.admin_update_account(text, uuid, text, text, text, text, boolean, boolean) to anon, authenticated;
 grant execute on function public.get_games() to anon, authenticated;
 grant execute on function public.add_game(text, jsonb) to anon, authenticated;
 grant execute on function public.get_comments(text) to anon, authenticated;
 grant execute on function public.add_comment(text, text, text) to anon, authenticated;
 grant execute on function public.delete_comment(text, uuid) to anon, authenticated;
+
+notify pgrst, 'reload schema';
