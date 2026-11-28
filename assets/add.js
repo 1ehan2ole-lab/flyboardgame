@@ -90,7 +90,7 @@
 
   function clearForm() {
     ['fTitle','fId','fGenre','fYear','fVersion','fDeveloper','fShort','fDescription',
-     'fUpdate','fCover','fTorrent','fDirect','fAuthor','fPublished','fUpdated'].forEach(function (id) {
+     'fUpdate','fCover','fDownload','fAuthor','fPublished','fUpdated'].forEach(function (id) {
       $(id).value = '';
     });
     fillRepeat('fScreens', [], 1, true);
@@ -120,8 +120,7 @@
       requirements: readRepeat('fRequirements', 2),
       important: readRepeat('fImportant', 1),
       download: {
-        torrent: $('fTorrent').value.trim(),
-        direct: $('fDirect').value.trim()
+        direct: $('fDownload') ? $('fDownload').value.trim() : ''
       },
       meta: {
         author: $('fAuthor').value.trim(),

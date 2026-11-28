@@ -162,18 +162,14 @@
     important.hidden = !(item.important || []).length;
 
     document.getElementById('gDownloadTitle').textContent = 'Скачать ' + item.title + ' бесплатно';
-    ['btnTorrent', 'btnDirect'].forEach(function (id) {
-      var btn = document.getElementById(id);
-      var url = id === 'btnTorrent'
-        ? (item.download && item.download.torrent)
-        : (item.download && item.download.direct);
-      if (url && url !== '#') btn.href = url;
-      else {
-        btn.href = '#';
-        btn.classList.add('is-empty');
-        btn.title = 'Ссылка не добавлена';
-      }
-    });
+    var btn = document.getElementById('btnDownload');
+    var url = item.download && (item.download.direct || item.download.torrent || item.download.url);
+    if (url && url !== '#') btn.href = url;
+    else {
+      btn.href = '#';
+      btn.classList.add('is-empty');
+      btn.title = 'Ссылка не добавлена';
+    }
     imageFallbacks(root);
     }
 
